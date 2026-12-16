@@ -1,23 +1,22 @@
-name: C/C++ CI
+name: Compilar Windows x86
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "master" ]
 
 jobs:
   build:
-
-    runs-on: ubuntu-latest
-
+    runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v4
-    - name: configure
-      run: ./configure
-    - name: make
-      run: make
-    - name: make check
-      run: make check
-    - name: make distcheck
-      run: make distcheck
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+      - name: Compilar
+        run: cl /LD /O2 /D_CRT_SECURE_NO_WARNINGS *.cpp opengl32.lib user32.lib detours.lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultado-compilado
+          path: |
+            *.dll
+            *.exe
